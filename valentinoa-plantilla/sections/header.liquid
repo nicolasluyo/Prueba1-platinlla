@@ -1,0 +1,152 @@
+{% comment %}
+  Section: Header Valentinoa (Normal & Sticky)
+  Author: Gemini Partner
+  Description: Header estándar con Logo a la izquierda y Menú a la derecha. Sticky nativo.
+{% endcomment %}
+
+<style>
+  /* --- CONTENEDOR PRINCIPAL --- */
+  .v-header-section {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 9999; /* Siempre encima de todo */
+    width: 100%;
+    background-color: transparent; /* Fondo transparente para ver las fotos */
+    transition: background-color 0.3s ease;
+  }
+
+  /* Si quieres que se ponga negro al bajar, descomenta esto y usa JS, 
+     pero por ahora lo dejo transparente como en tu diseño */
+  /* .v-header-section.scrolled { background-color: #000; } */
+
+  .v-header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%; /* Espaciado lateral */
+    height: 80px; /* Altura fija */
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* --- LOGO (Izquierda) --- */
+  .v-logo-container {
+    flex: 0 0 auto; /* No se estira */
+  }
+
+  .v-logo-img {
+    height: 40px; /* Tamaño del logo header */
+    width: auto;
+    display: block;
+  }
+
+  .v-logo-text {
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-family: var(--font-body-family);
+  }
+
+  /* --- MENÚ (Derecha) --- */
+  .v-nav-container {
+    display: flex;
+    gap: 30px; /* Espacio entre enlaces */
+    align-items: center;
+  }
+
+  .v-nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-family: var(--font-body-family);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3); /* Sombra suave para leerse en fotos claras */
+  }
+
+  /* Efecto Hover (Subrayado) */
+  .v-nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 1px;
+    bottom: -4px;
+    left: 0;
+    background-color: #fff;
+    transition: width 0.3s;
+  }
+  
+  .v-nav-link:hover::after {
+    width: 100%;
+  }
+
+  /* --- MÓVIL --- */
+  @media screen and (max-width: 768px) {
+    .v-header-wrapper {
+      padding: 15px 20px;
+      height: 60px;
+    }
+    
+    .v-logo-img { height: 30px; }
+    
+    /* Ajuste menú móvil: Lo hacemos más compacto */
+    .v-nav-container {
+      gap: 15px;
+    }
+    .v-nav-link {
+      font-size: 11px; /* Un poco más chico para que quepan los 3 */
+    }
+  }
+</style>
+
+<header class="v-header-section">
+  <div class="v-header-wrapper">
+    
+    <div class="v-logo-container">
+      <a href="/" style="text-decoration:none;">
+        {% if section.settings.logo_img != blank %}
+          <img src="{{ section.settings.logo_img | image_url: width: 400 }}" alt="Valentinoa" class="v-logo-img">
+        {% else %}
+          <span class="v-logo-text">VALENTINOA</span>
+        {% endif %}
+      </a>
+    </div>
+
+    <nav class="v-nav-container">
+      <a href="/collections/all" class="v-nav-link">COLLECTION</a>
+      <a href="/cart" class="v-nav-link">CART</a>
+      
+      {% if shop.customer_accounts_enabled %}
+        <a href="/account" class="v-nav-link">ACCOUNT</a>
+      {% else %}
+        <a href="/account/login" class="v-nav-link">ACCOUNT</a>
+      {% endif %}
+    </nav>
+
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header Valentinoa",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo_img",
+      "label": "Logo Header",
+      "info": "Sube el logo BLANCO transparente."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header Valentinoa"
+    }
+  ]
+}
+{% endschema %}
