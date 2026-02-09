@@ -1,0 +1,237 @@
+{% comment %}
+  HERO VALENTINOA - V6 FINAL (MOBILE STACK + SMART HEADER)
+  Archivo: hero-valentinoa.liquid
+{% endcomment %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+  body, html { margin: 0; padding: 0; overflow-x: hidden; }
+
+  /* --- 1. CONFIGURACIÓN DEL SCROLL --- */
+  #valentinoa-trigger {
+    height: 300vh; 
+    position: relative;
+    background-color: #000;
+  }
+
+  .valentinoa-pin-wrap {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* --- 2. FONDOS --- */
+  .v-bg {
+    position: absolute; 
+    top: 0; 
+    width: 50%; /* Escritorio: Mitad y mitad */
+    height: 100%;
+    background-size: cover; 
+    background-position: center;
+    transition: width 0.3s, height 0.3s;
+  }
+  .v-bg-left { left: 0; background-image: url('{{ section.settings.image_left | image_url: width: 1600 }}'); }
+  .v-bg-right { left: 50%; background-image: url('{{ section.settings.image_right | image_url: width: 1600 }}'); }
+
+  /* --- 3. LOGO BLANCO ANIMADO --- */
+  .v-logo-center {
+    position: absolute; z-index: 10;
+    width: 60vw; max-width: 800px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* --- 4. TEXTO AZUL --- */
+  .v-text-blue {
+    position: absolute; z-index: 9;
+    width: 40vw; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0; visibility: hidden;
+  }
+
+  /* --- 5. HEADER INTELIGENTE --- */
+  .v-custom-header {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 99999 !important;
+    opacity: 0; 
+    pointer-events: none;
+    transition: transform 0.4s ease, background-color 0.3s ease, opacity 0.3s ease; /* Animación suave al esconderse */
+  }
+
+  /* CLASE PARA OCULTAR EL HEADER AL BAJAR */
+  .v-header-hidden {
+    transform: translateY(-100%); /* Se va para arriba */
+  }
+
+  .v-header-logo-black {
+    width: 150px; height: auto; display: block;
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+
+  .v-header-link, .v-header-icons a {
+    color: white; text-decoration: none;
+    font-size: 16px; font-weight: 600;
+    text-transform: lowercase; margin: 0 15px;
+    font-family: sans-serif; transition: color 0.3s ease;
+  }
+
+  /* MODO OSCURO */
+  .header-dark-mode .v-header-link,
+  .header-dark-mode .v-header-icons a { color: black !important; }
+  .header-dark-mode .v-header-logo-black { opacity: 1 !important; }
+
+  img { width: 100%; height: auto; display: block; }
+
+  /* --- MÓVIL (AJUSTE SOLICITADO) --- */
+  @media screen and (max-width: 768px) {
+     .v-logo-center { width: 80vw; }
+     .v-custom-header { padding: 15px 20px; }
+     
+     /* Aquí cambiamos las imágenes a formato HORIZONTAL (una arriba de otra) */
+     .v-bg {
+       width: 100%; /* Ancho completo */
+       height: 50%; /* Mitad de altura */
+     }
+     .v-bg-left { top: 0; left: 0; } /* Playa arriba */
+     .v-bg-right { top: 50%; left: 0; } /* Palmeras abajo */
+  }
+</style>
+
+<div id="valentinoa-trigger">
+  <div class="valentinoa-pin-wrap">
+    <div class="v-bg v-bg-left"></div>
+    <div class="v-bg v-bg-right"></div>
+    
+    <div class="v-logo-center">
+      {% if section.settings.center_logo_image %}
+        <img src="{{ section.settings.center_logo_image | image_url: width: 1000 }}" alt="Valentinoa White">
+      {% endif %}
+    </div>
+    
+    <div class="v-text-blue">
+      {% if section.settings.blue_text_image %}
+        <img src="{{ section.settings.blue_text_image | image_url: width: 800 }}" alt="Made for those who dare">
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="v-custom-header" id="sticky-header">
+    <div class="v-header-left" style="width: 150px;">
+        {% if section.settings.header_logo_black %}
+          <img src="{{ section.settings.header_logo_black | image_url: width: 300 }}" class="v-header-logo-black" alt="Valentinoa Black">
+        {% endif %}
+    </div>
+    <div class="v-header-nav">
+        <a href="/collections/all" class="v-header-link">collection</a>
+    </div>
+    <div class="v-header-icons">
+        {% if shop.customer_accounts_enabled %}
+          <a href="{{ routes.account_url }}">account</a>
+        {% endif %}
+        <a href="{{ routes.cart_url }}">carrito</a>
+    </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", (event) => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 1. ANIMACIONES DE SCROLL (HERO)
+    ScrollTrigger.create({
+      trigger: "#valentinoa-trigger",
+      start: "top top", end: "bottom bottom",
+      pin: ".valentinoa-pin-wrap", scrub: 1
+    });
+
+    gsap.to(".v-logo-center", {
+      scale: 0.12, x: -window.innerWidth * 0.38, y: -window.innerHeight * 0.45,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#valentinoa-trigger", start: "top top", end: "60% bottom", scrub: 1
+      }
+    });
+
+    gsap.to(".v-text-blue", {
+      autoAlpha: 1, scale: 1.1,
+      scrollTrigger: {
+        trigger: "#valentinoa-trigger", start: "30% top", end: "80% bottom", scrub: 1
+      }
+    });
+
+    gsap.to(".v-custom-header", {
+      opacity: 1, pointerEvents: "all",
+      scrollTrigger: {
+        trigger: "#valentinoa-trigger", start: "5% top", end: "20% bottom", scrub: true
+      }
+    });
+
+    // 2. DETECCIÓN DE MODO OSCURO (TEXTO NEGRO)
+    ScrollTrigger.create({
+      trigger: "#valentinoa-trigger", start: "bottom top",
+      onEnter: () => {
+         const header = document.getElementById("sticky-header");
+         if(header) header.classList.add("header-dark-mode");
+      },
+      onLeaveBack: () => {
+         const header = document.getElementById("sticky-header");
+         if(header) header.classList.remove("header-dark-mode");
+      }
+    });
+
+    // 3. LOGICA NUEVA: HEADER AUTO-HIDE (Esconder al bajar, mostrar al subir)
+    let lastScrollTop = 0;
+    const headerElement = document.getElementById("sticky-header");
+    // Altura del hero para saber cuándo activar la lógica (solo después del hero)
+    const heroHeight = document.getElementById("valentinoa-trigger").offsetHeight; 
+
+    window.addEventListener("scroll", function() {
+      let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      
+      // Solo aplicamos la lógica si ya pasamos la animación del Hero (para no interrumpirla)
+      if (scrollTop > heroHeight - 100) {
+        if (scrollTop > lastScrollTop) {
+          // SCROLL HACIA ABAJO -> ESCONDER
+          headerElement.classList.add("v-header-hidden");
+        } else {
+          // SCROLL HACIA ARRIBA -> MOSTRAR
+          headerElement.classList.remove("v-header-hidden");
+        }
+      } else {
+        // Si estamos en el Hero, siempre mostrar (respetando la opacidad de la animación)
+        headerElement.classList.remove("v-header-hidden");
+      }
+      
+      lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; // For Mobile or negative scrolling
+    }, false);
+
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Hero Valentinoa Final V6",
+  "settings": [
+    { "type": "header", "content": "Imágenes" },
+    { "type": "image_picker", "id": "image_left", "label": "Playa (Izq/Arriba)" },
+    { "type": "image_picker", "id": "image_right", "label": "Palmeras (Der/Abajo)" },
+    { "type": "image_picker", "id": "center_logo_image", "label": "Logo Blanco" },
+    { "type": "image_picker", "id": "header_logo_black", "label": "Logo Negro (Header)" },
+    { "type": "image_picker", "id": "blue_text_image", "label": "Texto Azul" }
+  ],
+  "presets": [{ "name": "Hero Valentinoa Final V6" }]
+}
+{% endschema %}
